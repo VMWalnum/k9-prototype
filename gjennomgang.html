@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gjennomgang: sykdomssteget | K9-sak</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root { --ax-bg-success-moderate: #d5f6db; --ax-border-success: #00893c; }
+    html, body { height: 100%; }
+    body { min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .review-bar { display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: var(--ax-bg-accent-moderate); border-bottom: 1px solid var(--ax-border-accent); }
+    .review-bar h1 { font-size: 20px; line-height: 28px; }
+    .review-bar .spacer { flex: 1; }
+    .review-bar a, .review-bar button { font-size: 16px; }
+    .review-main { position: relative; flex: 1; min-height: 0; }
+    .review-frame { width: 100%; height: 100%; border: 0; background: white; }
+    .review-page { height: 100%; overflow-y: auto; padding: 40px clamp(24px, 6vw, 120px) 160px; }
+    .review-page h2 { font-size: 32px; line-height: 40px; }
+    .review-page h3 { margin-top: 40px; font-size: 24px; line-height: 32px; }
+    .review-page p { max-width: 760px; margin-top: 16px; font-size: 18px; line-height: 28px; }
+    .review-page ul { max-width: 760px; margin-top: 12px; padding-left: 22px; font-size: 18px; line-height: 28px; }
+    .review-table { width: 100%; max-width: 1100px; margin-top: 24px; border-collapse: collapse; font-size: 16px; line-height: 22px; }
+    .review-table th, .review-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .review-table th { font-weight: 600; }
+    .review-table td:first-child { width: 32px; color: var(--muted); }
+    .review-table button { color: var(--link); text-decoration: underline; text-align: left; }
+    .status { display: inline-block; padding: 0 8px; border: 1px solid; border-radius: var(--ax-radius-4); font-size: 14px; line-height: 22px; white-space: nowrap; }
+    .status.done { border-color: var(--ax-border-success); background: var(--ax-bg-success-moderate); }
+    .status.variant { border-color: var(--ax-border-info); background: var(--ax-bg-info-moderate); }
+    .status.question { border-color: var(--ax-border-warning); background: var(--ax-bg-warning-moderate); }
+    .status.out { border-color: var(--border); background: var(--ax-bg-neutral-moderate); }
+
+    .guide { position: fixed; z-index: 20; right: 20px; bottom: 20px; display: flex; flex-direction: column; width: min(440px, calc(100vw - 40px)); max-height: calc(100vh - 100px); border: 1px solid var(--ax-border-accent); border-radius: var(--ax-radius-12); background: white; box-shadow: var(--ax-shadow-dialog), 0 8px 24px rgba(0, 0, 0, .12); }
+    .guide.left { right: auto; left: 20px; }
+    .guide-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--ax-bg-accent-moderate); border-radius: var(--ax-radius-12) var(--ax-radius-12) 0 0; }
+    .guide-head select { flex: 1; min-width: 0; padding: 4px 8px; border: 1px solid var(--ax-border-neutral); border-radius: var(--ax-radius-4); background: white; font: inherit; }
+    .guide-head .icon-text { padding: 4px 6px; border-radius: var(--ax-radius-4); font-size: 14px; color: var(--link); }
+    .guide-head .icon-text:hover { background: white; }
+    .guide-body { overflow-y: auto; padding: 16px; }
+    .guide.collapsed .guide-body, .guide.collapsed .guide-foot { display: none; }
+    .guide-step { color: var(--muted); font-size: 14px; }
+    .guide h2 { margin-top: 4px; font-size: 22px; line-height: 28px; }
+    .guide h3 { margin-top: 16px; font-size: 16px; line-height: 22px; font-weight: 600; }
+    .guide p, .guide li { font-size: 16px; line-height: 24px; }
+    .guide p { margin-top: 6px; }
+    .guide ul { margin-top: 6px; padding-left: 20px; }
+    .guide .status-box { margin-top: 16px; padding: 12px; border: 1px solid; border-radius: var(--ax-radius-8); }
+    .guide .status-box.done { border-color: var(--ax-border-success); background: var(--ax-bg-success-soft, #f3fcf5); }
+    .guide .status-box.variant { border-color: var(--ax-border-info); background: var(--ax-bg-info-soft, #f1f8fc); }
+    .guide .status-box.question { border-color: var(--ax-border-warning); background: var(--ax-bg-warning-soft, #fff9f0); }
+    .guide .status-box.out { border-color: var(--border); background: var(--ax-bg-neutral-soft); }
+    .guide .status-box .status { background: white; }
+    .guide .points { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; padding-left: 20px; }
+    .guide .note { margin-top: 12px; padding: 8px 12px; border-left: 4px solid var(--ax-border-warning); background: var(--ax-bg-warning-soft, #fff9f0); }
+    .guide .points small { color: var(--muted); font-size: 14px; }
+    .guide .try { margin-top: 12px; padding: 10px 12px; border-left: 4px solid var(--ax-border-accent); background: var(--ax-bg-accent-soft, #f1f7ff); }
+    .guide .cases { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .guide .cases button { padding: 4px 10px; border: 1px solid var(--ax-border-accent); border-radius: var(--ax-radius-full); color: var(--link); font-size: 14px; line-height: 20px; background: white; }
+    .guide .cases button[aria-current="true"] { background: var(--ax-bg-accent-moderate); font-weight: 600; }
+    .guide-feedback { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .guide-feedback label { display: block; font-weight: 600; }
+    .guide-feedback p { color: var(--muted); font-size: 14px; line-height: 20px; }
+    .guide-feedback textarea { width: 100%; min-height: 96px; margin-top: 8px; padding: 8px; border: 1px solid var(--ax-border-neutral); border-radius: var(--ax-radius-4); font: inherit; resize: vertical; }
+    .guide-feedback textarea:focus { outline: 3px solid var(--ax-border-focus); outline-offset: 1px; }
+    .guide-saved { min-height: 20px; color: var(--muted); font-size: 14px; }
+    .guide-foot { display: flex; justify-content: space-between; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); }
+    .review-export-status { font-size: 14px; color: var(--muted); }
+    .send-note { max-width: 1100px; margin-top: 16px; padding: 12px 16px; border: 1px solid var(--ax-border-accent); border-radius: var(--ax-radius-8); background: var(--ax-bg-accent-moderate); }
+    .guide .send-note { margin-top: 12px; }
+    .summary-actions { display: flex; align-items: center; gap: 12px; margin-top: 24px; }
+    .summary-list { display: flex; flex-direction: column; gap: 16px; max-width: 1100px; margin-top: 32px; padding: 0; list-style: none; }
+    .summary-item { padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--ax-radius-12); background: white; }
+    .summary-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .summary-head button { color: var(--text); font-size: 20px; font-weight: 600; line-height: 28px; text-decoration: underline; text-align: left; }
+    .summary-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 12px; }
+    .summary-cols h4 { font-size: 16px; font-weight: 600; }
+    .review-page .summary-cols p, .review-page .summary-cols ul { margin-top: 4px; font-size: 16px; line-height: 24px; }
+    .summary-empty { color: var(--muted); }
+    .review-page .summary-comment { padding: 8px 12px; border-left: 4px solid var(--ax-border-accent); background: var(--ax-bg-accent-soft, #f1f7ff); }
+    @media (max-width: 800px) { .summary-cols { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="review-bar">
+    <h1>Gjennomgang: sykdomssteget</h1>
+    <span class="start-tag" style="padding:0 8px;border-radius:4px;background:var(--ax-bg-warning-moderate);font-size:14px">Fiktive testdata</span>
+    <span class="spacer"></span>
+    <span class="review-export-status" id="export-status" role="status"></span>
+    <button type="button" class="button secondary small" id="export-copy">Kopier tilbakemeldinger</button>
+    <button type="button" class="button secondary small" id="export-download">Last ned tilbakemeldinger</button>
+    <a href="start.html" class="link">Til prototypeoversikten</a>
+  </header>
+  <main class="review-main">
+    <iframe class="review-frame" id="review-frame" title="Prototype" hidden></iframe>
+    <div class="review-page" id="review-page" hidden></div>
+  </main>
+
+  <aside class="guide" id="guide" aria-labelledby="guide-title">
+    <div class="guide-head">
+      <label class="sr-only" for="guide-select">Velg steg</label>
+      <select id="guide-select"></select>
+      <button type="button" class="icon-text" id="guide-side">Flytt til venstre</button>
+      <button type="button" class="icon-text" id="guide-collapse" aria-expanded="true" aria-controls="guide-body">Skjul</button>
+    </div>
+    <div class="guide-body" id="guide-body"></div>
+    <div class="guide-foot">
+      <button type="button" class="button secondary small" id="guide-prev">Forrige</button>
+      <button type="button" class="button primary small" id="guide-next">Neste</button>
+    </div>
+  </aside>
+
+  <script>
+    const S = { done: ["done", "Løst"], variant: ["variant", "Variant til vurdering"], question: ["question", "Spørsmål til avklaring"], open: ["question", "Åpent"], out: ["out", "Ikke tatt med"], skip: ["out", "Hoppet over"] };
+    const tag = key => `<span class="status ${S[key][0]}">${S[key][1]}</span>`;
+
+    const jira = [
+      ["Flytte sykdomsvurderingen til prosesspanelet", "done", "Sykdom ligger i prosessmenyen som før, men faktapanelet er flyttet opp i prosessteget.", 1],
+      ["Struktur før arbeidet med digital legeerklæring", "done", "Én vurdering per periode, legeerklæring først, innleggelse og diagnose i samme skjema.", 2],
+      ["Splitte ut perioder når barnet fyller 18 år", "out", "Teknisk oppgave, trenger ikke design.", 14],
+      ["Klassifisering av dokumenter tar mye tid", "open", "Ikke sett på. Mulige løsninger utenfor prototypen, for eksempel å slutte å klassifisere.", 11],
+      ["Diagnosekoder er ikke periodisert", "done", "Diagnoser legges inn per periode i «Sykdom i perioden».", 4],
+      ["Diagnoseboksen er bedre på opplæringspenger", "done", "Feltet er gjort likt opplæringspenger: søk, flervalg og blå merkelapper.", 4],
+      ["Innleggelse registreres i en annen fane", "done", "Innleggelse er et spørsmål i samme skjema, og perioden deles automatisk.", 3],
+      ["To omsorgspersoner vurderes isolert", "done", "Isolert med vilje. En sammenslått variant er vurdert og valgt bort. Logikken for å hoppe over er det viktige.", 6],
+      ["Saksbehandler må alltid trykke Bekreft (Lises kjepphest)", "done", "Prototypen går automatisk videre. Faner som hoppes over krever ikke Bekreft.", 7],
+      ["Den lilla linjen med diagnosekode: er den nødvendig?", "question", "Fjernet fra sykdomsfanene, beholdt i Etablert tilsyn, Beredskap og Nattevåk.", 9],
+      ["Krav om legeerklæring (§ 9-16) er ikke periodisert", "variant", "Legeerklæring per periode, først i skjemaet, med Ja / Delvis / Nei.", 2],
+      ["Sykdom må vurderes også ved tidligere avslag", "out", "Egen teknisk oppgave utenfor prototypen.", 14],
+      ["Nattevåk og beredskap tettere knyttet til sykdom", "question", "Egne faner er bare ett forslag. Hører Etablert tilsyn hjemme der?", 8],
+      ["Relatert: flytte innleggelse og diagnose for å fjerne Fortsett", "done", "Vi slipper å trykke Fortsett. Innleggelse og diagnose ligger i «Sykdom i perioden».", 7],
+      ["Relatert: vise To omsorgspersoner bare ved to parter", "done", "Hoppes over ved kun én søker, med «Aktiver aksjonspunkt».", 6],
+      ["Relatert: «Vurder om nytt dokument fører til endringer»", "question", "Vist som i K9 i dag. Forslag til forbedring er beskrevet, ikke laget.", 12],
+      ["Relatert: vise legeerklæringen mens man skriver vurderingen", "skip", "Hoppet over i denne runden.", 14],
+    ];
+
+    const steps = [
+      {
+        title: "Om gjennomgangen", page: "overview",
+        body: `<p>Vi går gjennom endringene i sykdomssteget og ser hvordan de svarer på Jira-oppgaven og innspillene som har kommet underveis.</p>
+          <p>Hvert steg åpner riktig case i prototypen. Du kan klikke og fylle ut som vanlig. Bruk feltet nederst til å notere tilbakemeldinger. Alt lagres bare i din nettleser.</p><p class="send-note"><strong>Når du er ferdig:</strong> Gå til Oppsummering, trykk «Kopier oppsummering» og send teksten til Veronika, for eksempel på Slack, e-post eller som kommentar i Jira.</p>
+          <p>Digital legeerklæring er holdt utenfor. Det er en mulighet for fremtiden og vises i en egen del av prototypeoversikten.</p>`,
+      },
+      {
+        title: "Sykdom som steg i prosessmenyen", followUp: [], url: "index.html", points: [0],
+        body: `<p>Sykdom ligger i prosessmenyen som før, men faktapanelet er flyttet opp i prosessteget. Under overskriften ligger fanene <strong>Dokumentasjon av sykdom, Tilsyn og pleie, To omsorgspersoner, Etablert tilsyn, Beredskap og Nattevåk</strong>, hver med statusikon.</p><p class="note"><strong>OBS:</strong> At Etablert tilsyn, Beredskap og Nattevåk ligger som faner her, er bare et forslag.</p>`,
+        tryIt: "Klassifiser dokumentet og trykk Bekreft. Prototypen går videre til Tilsyn og pleie.",
+      },
+      {
+        title: "Legeerklæring først", followUp: ["Avklare om legeerklæring kreves ved innleggelse", "Avklare om vi bruker mønsteret fra opplæringspenger"], url: "index.html?case=2.1", points: [10],
+        body: `<p>Det første spørsmålet i «Sykdom i perioden» er om vi har fått legeerklæring. Endringen kommer fra en møtekommentar.</p>
+          <ul><li><strong>Nei:</strong> saken går til avslag under Vedtak.</li><li><strong>Delvis:</strong> saksbehandler oppgir hvilke perioder legeerklæringen dekker.</li><li><strong>Ja:</strong> spørsmålet om innleggelse kommer.</li></ul>
+          <h3>Til avklaring</h3><ul><li>Kreves legeerklæring også når barnet er innlagt?</li><li>Skal vi bruke mønsteret fra opplæringspenger: et tredje valg, «Mangler dokumentasjon», med en infoboks om avslag og etterlysning av dokumentasjon?</li></ul>`,
+        cases: [["Ny vurdering", "index.html?case=2.1"], ["Delvis", "index.html?case=partial"], ["Mangler", "index.html?case=missing"], ["Vedtak ved avslag", "index.html?case=decision"]],
+        tryIt: "Velg Ja, Delvis og Nei og se hva som skjer.",
+      },
+      {
+        title: "Innleggelse i samme skjema", followUp: [], url: "index.html?case=admission-full", points: [6, 13],
+        body: `<p>Ved Ja på legeerklæringen kommer «Er barnet innlagt i perioden?»:</p>
+          <ul><li><strong>Ja, hele perioden:</strong> tilsyn og pleie og to omsorgspersoner innvilges automatisk.</li><li><strong>Ja, deler av perioden:</strong> perioden deles opp. Innleggelsesperiodene innvilges, og resten vurderes.</li><li><strong>Nei:</strong> vanlig vurdering.</li></ul>
+          <p>Periodelisten bruker ikonene fra K9: sykehus, og sykehus over grønn hake når vilkåret er oppfylt.</p>`,
+        cases: [["Hele perioden", "index.html?case=admission-full"], ["Deler av perioden", "index.html?case=admission-partial"], ["Perioden er delt opp", "index.html?case=admission-split"]],
+      },
+      {
+        title: "Diagnoser per periode", followUp: [], url: "index.html?case=2.3", points: [4, 5],
+        body: `<p>Diagnosene legges inn i «Sykdom i perioden», altså per vurderingsperiode. Det gir bedre statistikk.</p>
+          <p>Feltet er gjort likt opplæringspenger: «Hvilke diagnoser har barnet?». Man skriver for å søke, velger flere, og valgte diagnoser blir blå merkelapper.</p>`,
+        tryIt: "Skriv «ast» i diagnosefeltet og velg en diagnose. Fjern den med krysset.",
+      },
+      {
+        title: "Status i menyen og fanene", followUp: ["Avklare om haken kan leses som innvilget"], url: "index.html?case=skipped-caregivers", points: [], status: "question",
+        body: `<ul><li><strong>Grønn hake:</strong> ferdig behandlet, også når noen perioder er avslått.</li><li><strong>Rødt i prosessmenyen:</strong> bare ved fullt avslag.</li><li><strong>Grå bue:</strong> hoppet over fordi vurdering ikke trengs.</li><li>Et ikon for delvis innvilget er vurdert og valgt bort.</li></ul>
+          <h3>Åpent spørsmål</h3><p>Haken betyr ferdig, men kan leses som innvilget. Trenger vi å skille mellom ferdig og innvilget og ferdig og avslått?</p>`,
+        cases: [["Hoppet over", "index.html?case=skipped-caregivers"], ["Ikke behov, ferdig", "index.html?case=no-care-decision"], ["Ferdig vurdert", "index.html?case=2.5"]],
+      },
+      {
+        title: "To omsorgspersoner", followUp: ["Avklare hva «konflikt om uttak» betyr"], url: "index.html?case=caregivers-single", points: [7, 14],
+        body: `<p>Vurderingen er isolert med vilje. Det viktige er logikken for å hoppe over:</p>
+          <ul><li><strong>Kun én søker:</strong> hoppet over, med knappen «Aktiver aksjonspunkt».</li><li><strong>Avslag i Tilsyn og pleie:</strong> hoppet over.</li><li><strong>Innleggelse:</strong> automatisk godkjent.</li></ul>
+          <h3>Spørsmål</h3><p>Hva menes med «konflikt om uttak» i den relaterte oppgaven?</p>`,
+        cases: [["Kun én søker", "index.html?case=caregivers-single"], ["To søkere", "index.html?case=caregivers-initial"], ["Hoppet over ved avslag", "index.html?case=skipped-caregivers"], ["Ved innleggelse", "index.html?case=admission-caregivers"]],
+      },
+      {
+        title: "Færre Bekreft-trykk", followUp: [], url: "index.html?case=2.4", points: [8, 13],
+        body: `<p>Etter Bekreft går prototypen automatisk til neste fane med aksjonspunkt. Faner som hoppes over krever ikke Bekreft. Når alt er ferdig, går den til «Inngangsvilkår forts.» uten en egen Fortsett-knapp.</p>`,
+        tryIt: "Trykk Bekreft og følg flyten videre gjennom fanene.",
+      },
+      {
+        title: "Etablert tilsyn, Beredskap og Nattevåk", followUp: ["Bestemme om de skal være egne faner", "Avklare om Etablert tilsyn hører hjemme som fane"], url: "index.html?case=night-beredskap", points: [12],
+        body: `<p>Som egne faner under Sykdom. Dette er bare ett forslag og ikke bestemt.</p>
+          <ul><li>Beredskap og Nattevåk hoppes over ved innleggelse og avslag.</li><li>Etablert tilsyn er gjort likt Storybook: uker, skraverte dager og nyeste uke først.</li></ul>
+          <h3>Spørsmål</h3><p>Er det riktig at Etablert tilsyn, som mest er informasjon og ikke et aksjonspunkt, ligger som fane her?</p>`,
+        cases: [["Beredskap", "index.html?case=night-beredskap"], ["Nattevåk", "index.html?case=night-nattevak"], ["Etablert tilsyn", "index.html?case=night-established"], ["Hoppet over: innlagt", "index.html?case=night-admission"]],
+      },
+      {
+        title: "Den lilla infostripen", followUp: ["Avklare om infostripen trengs, og hvor"], url: "index.html?case=night-established", points: [9],
+        body: `<p>I K9 i dag står det øverst i sykdomssteget: «Sykdomsvurderingen gjelder barnet og er felles for alle parter. Diagnose: …».</p>
+          <p>I prototypen er stripen fjernet fra sykdomsfanene, fordi diagnosen står per periode. Den er beholdt i Etablert tilsyn, Beredskap og Nattevåk, med teksten fra Storybook.</p>
+          <h3>Spørsmål</h3><p>Trenger saksbehandler å se at vurderingen deles med annen part, og i så fall hvor?</p>`,
+      },
+      {
+        title: "Oppsett av skjemaet: tre varianter", followUp: ["Velge variant A, B eller C"], url: "index.html?case=2.3&layout=summary", points: [], status: "variant",
+        body: `<p>Tre måter å vise «Sykdom i perioden» og vurderingen på:</p>
+          <ul><li><strong>A:</strong> to bokser (som i dag)</li><li><strong>B:</strong> samlet i én boks</li><li><strong>C:</strong> sykdom som oppsummering som kan åpnes</li></ul>
+          <p>Skissene ligger også i Figma, i seksjonen Alternativer, rad A–C.</p>`,
+        cases: [["A: to bokser", "index.html?case=2.3"], ["B: samlet", "index.html?case=2.3&layout=combined"], ["C: oppsummering", "index.html?case=2.3&layout=summary"], ["C: ferdig", "index.html?case=2.5&layout=summary"]],
+      },
+      {
+        title: "Dokumentasjon som boks over fanene", followUp: ["Bestemme om vi går videre med boksen", "Undersøke om klassifisering kan forenkles eller fjernes"], url: "index.html?variant=docbox", points: [3], status: "variant",
+        body: `<p>Dokumentasjon av sykdom er en boks over fanene i stedet for en egen fane. Boksen lukkes når alt er klassifisert, og kan åpnes igjen.</p>
+          <p>Dette handler bare om hvor klassifiseringen ligger. Spørsmålet om vi trenger å klassifisere, er fortsatt åpent.</p>`,
+        cases: [["Må klassifiseres", "index.html?variant=docbox"], ["Ferdig klassifisert", "index.html?variant=docbox&case=documentation-complete"]],
+        tryIt: "Klassifiser dokumentet og se at boksen lukkes.",
+      },
+      {
+        title: "Nytt dokument etter vurdering", followUp: ["Velge forslag A, B eller C"], url: "index.html?newdocs=k9", points: [15],
+        body: `<p>Slik det er i K9 i dag: en melding over fanene med lenke til dokumentet og knappen «Eventuelle endringer er registrert». Problemet er at saksbehandlere trykker uten å vite hva de skal sjekke.</p>
+          <h3>Forslag (ikke laget)</h3><ul><li><strong>A:</strong> Vis hvilke vurderinger og perioder dokumentet kan påvirke, med lenker.</li><li><strong>B:</strong> Kvitter i fanen som berøres, med «Åpne dokument» og «Ingen endring».</li><li><strong>C:</strong> Kvitteringen er låst til dokumentet er åpnet.</li></ul>`,
+      },
+      {
+        title: "Tilpasning til Aksel", followUp: [], url: "index.html?case=2.5", points: [], status: "done",
+        body: `<p>Farger, hjørner, avstander og tilstander bruker Aksel-tokens: radius-12 på store bokser, 20 px mellom liste og detaljer, fokusfarge, varselfarge og feilmeldinger. Diagnosefeltet følger Combobox-mønsteret.</p>`,
+      },
+      {
+        title: "Ikke tatt med og åpne spørsmål", page: "open",
+        body: `<p>En samlet oversikt over det som gjenstår. Se hovedvinduet.</p>`,
+      },
+      {
+        title: "Oppsummering", page: "summary",
+        body: `<p>Alle stegene vi har vært innom, med status, tilbakemeldingene dine og hva som må følges opp. Bruk «Kopier oppsummering» for å dele.</p><p class="send-note"><strong>Send til Veronika:</strong> Trykk «Kopier oppsummering» og lim inn der du vil sende den, for eksempel Slack, e-post eller Jira.</p>`,
+      },
+    ];
+
+    const frame = document.querySelector("#review-frame");
+    const page = document.querySelector("#review-page");
+    const guide = document.querySelector("#guide");
+    const body = document.querySelector("#guide-body");
+    const select = document.querySelector("#guide-select");
+    const storeKey = "k9-gjennomgang-tilbakemeldinger";
+    const feedback = JSON.parse(localStorage.getItem(storeKey) || "{}");
+    let current = Number(new URLSearchParams(location.hash.slice(1)).get("steg")) || 0;
+    let currentUrl = "";
+
+    select.innerHTML = steps.map((step, index) => `<option value="${index}">${index}. ${step.title}</option>`).join("");
+
+    function overviewHtml() {
+      return `<h2>Jira-oppgaven, punkt for punkt</h2><p>Hovedoppgaven: teknisk oppgradering av frontend, flytte sykdomsvurderingen til prosesspanelet og gi sykdomsvilkåret en struktur før arbeidet med digital legeerklæring. Pluss funksjonelle muligheter vi ønsket å utforske.</p>
+        <table class="review-table"><thead><tr><th>#</th><th>Punkt</th><th>Status</th><th>Hva er gjort</th></tr></thead><tbody>${jira.map(([text, status, note, step], index) => `<tr><td>${index + 1}</td><td>${step && step < 14 ? `<button type="button" data-goto="${step}">${text}</button>` : text}</td><td>${tag(status)}</td><td>${note}</td></tr>`).join("")}</tbody></table>`;
+    }
+
+    function openHtml() {
+      return `<h2>Ikke tatt med og åpne spørsmål</h2>
+        <h3>Ikke tatt med</h3><ul><li>Splitte ut perioder når barnet fyller 18 år (teknisk oppgave)</li><li>Sykdom må vurderes også ved tidligere avslag (egen teknisk oppgave)</li><li>Vise legeerklæringen mens man skriver vurderingen (hoppet over i denne runden)</li><li>Digital legeerklæring (fremtidig mulighet, holdes adskilt)</li></ul>
+        <h3>Åpne spørsmål</h3><ul><li>Kreves legeerklæring også ved innleggelse? Skal vi bruke mønsteret fra opplæringspenger?</li><li>Haken i menyen og fanene: kan den leses som innvilget?</li><li>Den lilla infostripen: trengs den, og hvor?</li><li>Etablert tilsyn, Beredskap og Nattevåk: egne faner, og hører Etablert tilsyn hjemme der?</li><li>Klassifisering: trenger vi den? Kan den løses utenfor prototypen?</li><li>Nytt dokument etter vurdering: hvilket forslag går vi videre med?</li><li>Hva menes med «konflikt om uttak»?</li><li>Oppsett av skjemaet og dokumentasjon som boks: hvilke varianter går vi videre med?</li></ul>`;
+    }
+
+    const reviewSteps = () => steps.map((step, index) => ({ step, index })).filter(({ step }) => !step.page);
+    const stepStatuses = step => step.status ? [step.status] : [...new Set((step.points || []).map(i => jira[i][1]))];
+    const escapeHtml = text => text.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+    function summaryHtml() {
+      const items = reviewSteps().map(({ step, index }) => {
+        const statuses = stepStatuses(step).map(tag).join(" ");
+        const comment = feedback[index] ? `<p class="summary-comment">${escapeHtml(feedback[index]).replace(/\n/g, "<br>")}</p>` : '<p class="summary-empty">Ingen kommentar</p>';
+        const follow = (step.followUp || []).length ? `<ul>${step.followUp.map(f => `<li>${f}</li>`).join("")}</ul>` : '<p class="summary-empty">Ingen oppfølging</p>';
+        return `<li class="summary-item"><div class="summary-head"><button type="button" data-goto="${index}">${index}. ${step.title}</button>${statuses}</div><div class="summary-cols"><div><h4>Kommentar</h4>${comment}</div><div><h4>Oppfølging</h4>${follow}</div></div></li>`;
+      }).join("");
+      const general = feedback[0] || feedback[steps.length - 2] || feedback[steps.length - 1];
+      return `<h2>Oppsummering</h2><p>Alle stegene vi har vært innom. Kommentarene er det som er skrevet i tilbakemeldingsfeltet underveis.</p><p class="send-note"><strong>Send til Veronika:</strong> Trykk «Kopier oppsummering» og lim inn der du vil sende den, for eksempel Slack, e-post eller Jira. Tilbakemeldingene lagres bare i din nettleser, så de kommer ikke fram før du sender dem.</p>
+        <div class="summary-actions"><button type="button" class="button primary" data-share="slack">Kopier oppsummering</button><button type="button" class="button secondary" data-share="md">Last ned som tekst</button><span class="review-export-status" id="summary-status" role="status"></span></div>
+        ${general ? `<h3>Generelle kommentarer</h3>${[0, steps.length - 2, steps.length - 1].filter(i => feedback[i]).map(i => `<p class="summary-comment">${escapeHtml(feedback[i]).replace(/\n/g, "<br>")}</p>`).join("")}` : ""}
+        <ol class="summary-list">${items}</ol>`;
+    }
+
+    function slackText() {
+      const statusText = step => stepStatuses(step).map(key => S[key][1]).join(", ");
+      const lines = [`*Gjennomgang av sykdomssteget, ${new Date().toLocaleDateString("nb-NO")}*`, ""];
+      for (const i of [0, steps.length - 2, steps.length - 1]) if (feedback[i]) lines.push(`_Generelt:_ ${feedback[i].trim()}`, "");
+      for (const { step, index } of reviewSteps()) {
+        lines.push(`*${index}. ${step.title}*${statusText(step) ? ` (${statusText(step)})` : ""}`);
+        if (feedback[index]) lines.push(`Kommentar: ${feedback[index].trim().replace(/\n+/g, " ")}`);
+        for (const f of step.followUp || []) lines.push(`• ${f}`);
+        lines.push("");
+      }
+      return lines.join("\n").trim();
+    }
+
+    function show(index, url) {
+      current = Math.max(0, Math.min(steps.length - 1, index));
+      const step = steps[current];
+      select.value = String(current);
+      history.replaceState(null, "", `#steg=${current}`);
+      if (step.page) {
+        frame.hidden = true;
+        page.hidden = false;
+        page.innerHTML = step.page === "overview" ? overviewHtml() : step.page === "summary" ? summaryHtml() : openHtml();
+      } else {
+        page.hidden = true;
+        frame.hidden = false;
+        currentUrl = url || step.url;
+        frame.src = `${currentUrl}${currentUrl.includes("?") ? "&" : "?"}gjennomgang=${Date.now()}`;
+      }
+      const groups = {};
+      (step.points || []).forEach(i => (groups[jira[i][1]] ||= []).push(jira[i][0]));
+      if (step.status && !groups[step.status]) groups[step.status] = [];
+      const statusBoxes = Object.entries(groups).map(([key, items]) => `<div class="status-box ${S[key][0]}">${tag(key)}${items.length ? `<ul class="points">${items.map(text => `<li>${text}</li>`).join("")}</ul>` : ""}</div>`).join("");
+      const cases = step.cases ? `<h3>Se også</h3><div class="cases">${step.cases.map(([label, href]) => `<button type="button" data-case="${href}" aria-current="${href === currentUrl}">${label}</button>`).join("")}</div>` : "";
+      body.innerHTML = `<p class="guide-step">Steg ${current} av ${steps.length - 1}</p><h2 id="guide-title">${step.title}</h2>
+        <h3>Hva vi ser på</h3>${step.body}
+        ${step.points?.length ? `<h3>Fra Jira</h3>` : ""}${statusBoxes}
+        ${step.tryIt ? `<p class="try"><strong>Prøv:</strong> ${step.tryIt}</p>` : ""}
+        ${cases}
+        <div class="guide-feedback"><label for="guide-feedback-text">Tilbakemelding til videre arbeid</label><p>Lagres automatisk i denne nettleseren.</p><textarea id="guide-feedback-text">${(feedback[current] || "").replace(/</g, "&lt;")}</textarea><p class="guide-saved" id="guide-saved" aria-live="polite"></p></div>`;
+      document.querySelector("#guide-prev").disabled = current === 0;
+      document.querySelector("#guide-next").textContent = current === steps.length - 1 ? "Til starten" : "Neste";
+      body.scrollTop = 0;
+    }
+
+    let saveTimer;
+    body.addEventListener("input", event => {
+      if (event.target.id !== "guide-feedback-text") return;
+      feedback[current] = event.target.value;
+      if (!feedback[current].trim()) delete feedback[current];
+      localStorage.setItem(storeKey, JSON.stringify(feedback));
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => { document.querySelector("#guide-saved").textContent = "Lagret"; }, 400);
+    });
+    body.addEventListener("click", event => {
+      const button = event.target.closest("[data-case]");
+      if (button) show(current, button.dataset.case);
+    });
+    page.addEventListener("click", async event => {
+      const button = event.target.closest("[data-goto]");
+      if (button) show(Number(button.dataset.goto));
+      const share = event.target.closest("[data-share]");
+      if (!share) return;
+      const status = document.querySelector("#summary-status");
+      if (share.dataset.share === "slack") {
+        try { await navigator.clipboard.writeText(slackText()); status.textContent = "Kopiert. Lim inn i en melding til Veronika."; }
+        catch { status.textContent = "Kunne ikke kopiere. Bruk Last ned som tekst."; }
+      } else {
+        const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([slackText()], { type: "text/plain" })), download: "gjennomgang-sykdomssteget.txt" });
+        link.click();
+        status.textContent = "Lastet ned";
+      }
+    });
+    select.addEventListener("change", () => show(Number(select.value)));
+    document.querySelector("#guide-prev").addEventListener("click", () => show(current - 1));
+    document.querySelector("#guide-next").addEventListener("click", () => show(current === steps.length - 1 ? 0 : current + 1));
+    document.querySelector("#guide-collapse").addEventListener("click", event => {
+      const collapsed = guide.classList.toggle("collapsed");
+      event.currentTarget.textContent = collapsed ? "Vis" : "Skjul";
+      event.currentTarget.setAttribute("aria-expanded", String(!collapsed));
+    });
+    document.querySelector("#guide-side").addEventListener("click", event => {
+      const left = guide.classList.toggle("left");
+      event.currentTarget.textContent = left ? "Flytt til høyre" : "Flytt til venstre";
+    });
+
+    function exportText() {
+      const lines = [`# Tilbakemeldinger fra gjennomgang av sykdomssteget (${new Date().toLocaleDateString("nb-NO")})`, ""];
+      steps.forEach((step, index) => { if (feedback[index]) lines.push(`## ${index}. ${step.title}`, feedback[index].trim(), ""); });
+      return lines.length > 2 ? lines.join("\n") : "";
+    }
+    const exportStatus = document.querySelector("#export-status");
+    document.querySelector("#export-copy").addEventListener("click", async () => {
+      const text = exportText();
+      if (!text) { exportStatus.textContent = "Ingen tilbakemeldinger ennå"; return; }
+      try { await navigator.clipboard.writeText(text); exportStatus.textContent = "Kopiert"; }
+      catch { exportStatus.textContent = "Kunne ikke kopiere. Bruk Last ned."; }
+    });
+    document.querySelector("#export-download").addEventListener("click", () => {
+      const text = exportText();
+      if (!text) { exportStatus.textContent = "Ingen tilbakemeldinger ennå"; return; }
+      const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type: "text/markdown" })), download: "tilbakemeldinger-sykdomssteget.md" });
+      link.click();
+      exportStatus.textContent = "Lastet ned";
+    });
+
+    show(current);
+  </script>
+</body>
+</html>

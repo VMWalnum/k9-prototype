@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>K9: Dokumentasjon av sykdom</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="prototype.js" defer></script>
+  <script src="datepicker.js" defer></script>
+  <script src="night.js" defer></script>
+  <script src="care.js" defer></script>
+  <script src="docbox.js" defer></script>
+  <script src="newdocs.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <span class="brand">K9</span>
+    <div class="header-right">
+      <button class="app-menu" aria-label="Applikasjonsmeny" data-placeholder="Applikasjonsmenyen"><img src="assets/imgMenuGrid.svg" alt=""></button>
+      <button class="user" data-placeholder="Brukermenyen"><span><strong>Ola Normann</strong><small>id: 123456</small></span><img src="assets/imgChevronDown.svg" alt=""></button>
+    </div>
+  </header>
+  <section class="person" aria-label="Personopplysninger: fiktive testdata">
+    <span class="avatar"><img src="assets/imgIkonIdMarkeringKvinne.svg" alt=""><img src="assets/imgSilhouette.svg" alt=""></span>
+    <strong>Postnummer Upraktisk</strong><span class="identity">/ &nbsp;F.nr. 121000 34566</span>
+    <button class="icon-button" aria-label="Kopier fødselsnummer" id="copy"><img src="assets/imgIcon.svg" alt=""></button>
+  </section>
+  <div class="layout">
+    <main>
+      <nav class="process" aria-label="Behandlingssteg">
+        <button class="complete" data-placeholder="Inngangsvilkår"><span><img src="assets/imgCheckmark.svg" alt="">Inngangsvilkår</span></button>
+        <button class="current" id="care-step" data-page="care" aria-current="step"><span><img src="assets/imgExclamationmarkTriangle.svg" alt="">Sykdom</span></button>
+        <button id="continued-step" data-placeholder="Inngangsvilkår forts."><span>Inngangsvilkår forts.</span></button>
+        <button data-placeholder="Beregning"><span>Beregning</span></button>
+        <button id="withdrawal-step" data-placeholder="Uttak"><span><img src="assets/care-missing-process.svg" alt="" hidden>Uttak</span></button>
+        <button data-placeholder="Tilkjent ytelse"><span>Tilkjent ytelse</span></button>
+        <button data-placeholder="Simulering"><span>Simulering</span></button>
+        <button id="decision-step"><span><img src="assets/imgExclamationmarkTriangle.svg" alt="" hidden>Vedtak</span></button>
+      </nav>
+      <section class="workspace" aria-labelledby="heading">
+        <h1 id="heading" tabindex="-1">Sykdom</h1>
+        <nav class="disease-tabs" aria-label="Sykdomsvurderinger">
+          <button data-page="documentation" aria-current="page"><img class="disease-tab-status" data-tab-status="documentation" src="assets/imgExclamationmarkTriangle.svg" alt="Aksjonspunkt"><span>Dokumentasjon av sykdom <small>§ 9-16</small></span></button>
+          <button data-page="care"><img class="disease-tab-status" data-tab-status="care" src="assets/imgExclamationmarkTriangle.svg" alt="Aksjonspunkt"><span>Tilsyn og pleie <small>§ 9-10</small></span></button>
+          <button data-page="caregivers"><img class="disease-tab-status" data-tab-status="caregivers" src="assets/imgExclamationmarkTriangle.svg" alt="Aksjonspunkt"><span>To omsorgspersoner <small>§ 9-10</small></span></button>
+          <button data-page="etablert"><span>Etablert tilsyn <small>§ 9-11</small></span></button>
+          <button data-page="beredskap"><img class="disease-tab-status" data-tab-status="beredskap" src="assets/imgExclamationmarkTriangle.svg" alt="Aksjonspunkt"><span>Beredskap <small>§ 9-11</small></span></button>
+          <button data-page="nattevak"><img class="disease-tab-status" data-tab-status="nattevak" src="assets/imgExclamationmarkTriangle.svg" alt="Aksjonspunkt"><span>Nattevåk <small>§ 9-11</small></span></button>
+        </nav>
+        <div class="document-layout" id="documentation-page">
+          <div class="document-navigation">
+            <section class="document-card" aria-labelledby="documents-heading">
+              <h2 id="documents-heading">Dokumenter til behandling</h2>
+              <table class="classification-table">
+                <thead><tr><th>Status</th><th>Type</th><th>Datert</th><th>Part</th><th><span class="sr-only">Åpne</span></th></tr></thead>
+                <tbody><tr id="pending-document-row" class="is-selected">
+                  <td><img id="classification-icon" src="assets/imgExclamationmarkTriangle1.svg" alt="Ikke klassifisert"></td>
+                  <td>Ikke klassifisert</td>
+                  <td id="document-date">14.10.2026*</td>
+                  <td><img src="assets/imgPeopleFilled.svg" alt="Søker"></td>
+                  <td><button type="button" class="icon-button document-row-open" id="open-pending-document" aria-label="Åpne ikke klassifisert dokument"><img src="assets/imgNext.svg" alt=""></button></td>
+                </tr></tbody>
+              </table>
+              <p class="documents-empty" hidden>Ingen dokumenter å vise</p>
+            </section>
+            <details class="other-documents">
+              <summary>Andre dokumenter<img src="assets/imgIconLeft.svg" alt=""></summary>
+              <div id="other-documents-content"></div>
+            </details>
+          </div>
+          <form id="classification" class="classification" novalidate>
+            <h2>Om dokumentet</h2>
+            <button type="button" class="button secondary" id="open-document"><img src="assets/imgIconLeft1.svg" alt="">Åpne dokument</button>
+            <fieldset id="medical-group" aria-describedby="medical-error">
+              <legend>Inneholder dokumentet medisinske opplysninger?</legend>
+              <label class="radio"><input type="radio" name="medical" value="legeerklæring"><img src="assets/imgRadio1.svg" alt="">Ja, legeerklæring fra sykehus/spesialisthelsetjenesten</label>
+              <label class="radio"><input type="radio" name="medical" value="andre medisinske opplysninger"><img src="assets/imgRadio1.svg" alt="">Ja, andre medisinske opplysninger (f.eks. legeerklæring fra fastlege, uttalelse fra psykolog)</label>
+              <label class="radio"><input type="radio" name="medical" value="epikrise"><img src="assets/imgRadio1.svg" alt="">Ja, epikrise fra sykehus/spesialisthelsetjenesten</label>
+              <label class="radio"><input type="radio" name="medical" value="ikke medisinske opplysninger"><img src="assets/imgRadio1.svg" alt="">Dokumentet inneholder ikke medisinske opplysninger</label>
+              <p id="medical-error" class="error" role="alert" hidden></p>
+            </fieldset>
+            <div class="date-field">
+              <label for="dated">Hvilken dato er dokumentet datert?</label>
+              <div class="date-input">
+                <input id="dated" name="dated" type="text" inputmode="numeric" autocomplete="off" aria-describedby="date-error" aria-required="true">
+                <button type="button" id="calendar-toggle" data-calendar-for="dated" data-calendar-max="today" aria-label="Åpne datovelger" aria-haspopup="dialog" aria-expanded="false" aria-controls="date-picker"><img src="assets/imgIconLeft2.svg" alt=""></button>
+              </div>
+              <p id="date-error" class="error" role="alert" hidden></p>
+            </div>
+            <button class="button primary" type="submit">Bekreft</button>
+          </form>
+          <section id="classification-summary" class="classification" aria-label="Klassifisert dokument" hidden></section>
+        </div>
+        <section id="care-page" aria-label="Tilsyn og pleie" hidden>
+          <div class="care-warning" role="status"><img src="assets/care-imgExclamationmarkTriangle.svg" alt=""><span id="care-warning-text"></span></div>
+          <div class="care-layout">
+            <section class="care-periods" aria-labelledby="care-periods-heading">
+              <div class="care-periods-heading"><h2 id="care-periods-heading">Alle perioder</h2><button class="text-button" id="new-care-assessment"><img src="assets/care-imgIconLeft3.svg" alt="">Ny vurdering</button></div>
+              <div class="care-period-columns" aria-hidden="true"><span>Status</span><span>Periode</span><span>Part</span></div>
+              <div id="care-period-list"></div>
+            </section>
+            <form id="care-form" novalidate aria-label="Vurdering av tilsyn og pleie"></form>
+          </div>
+        </section>
+        <section id="continued-page" class="continued-page" aria-label="Inngangsvilkår forts." hidden>
+          <p>Alle vurderinger i sykdomssteget er ferdige. Saken er sendt videre til neste steg.</p>
+          <p class="care-help">Dette steget er ikke med i prototypen.</p>
+          <button type="button" class="button secondary" data-page="care">Tilbake til sykdom</button>
+        </section>
+        <section id="night-page" aria-label="Beredskap" hidden></section>
+          <details class="prototype-controls" hidden>
+            <summary>Prototype · Skisser</summary>
+            <label for="care-sketch">Vis skissetilstand</label>
+            <select id="care-sketch">
+              <option value="documentation-complete">Dokumentasjon: Ferdig behandlet</option>
+              <option value="2.1">2.1: Legeerklæring</option>
+              <option value="2.2">2.2: Innleggelse, dokument og diagnose</option>
+              <option value="2.3">2.3: Vurdering og perioder</option>
+              <option value="2.4">2.4: Utfylt, samlet skjema</option>
+              <option value="2.5">2.5: Ferdig vurdert</option>
+              <option value="combined">Alternativ: Samlet i én boks</option>
+              <option value="edit-care">Alternativ: Redigere pleievurderingen</option>
+              <option value="partial">Delvis legeerklæring</option>
+              <option value="missing">Manglende legeerklæring</option>
+              <option value="decision">Vedtak: Avslag ved manglende legeerklæring</option>
+              <option value="no-care">Ikke behov for tilsyn og pleie</option>
+              <option value="no-care-decision">Vedtak: Avslag ved ikke behov for tilsyn og pleie</option>
+              <option value="admission-full">Innleggelse: hele perioden</option>
+              <option value="admission-partial">Innleggelse: deler av perioden</option>
+              <option value="admission-split">Innleggelse: perioden er delt opp</option>
+              <option value="admission-caregivers">Innleggelse: to omsorgspersoner automatisk godkjent</option>
+              <option value="skipped-caregivers">To omsorgspersoner: hoppet over</option>
+              <option value="caregivers-initial">3.1: To omsorgspersoner, ny vurdering</option>
+              <option value="caregivers-single">To omsorgspersoner: kun én søker, hoppet over</option>
+              <option value="caregivers-yes">3.2: To omsorgspersoner, Ja og perioder</option>
+              <option value="caregivers-filled">3.3: To omsorgspersoner, utfylt</option>
+              <option value="caregivers-complete">To omsorgspersoner: Ferdig vurdert, Ja</option>
+              <option value="caregivers-no">To omsorgspersoner: Nei</option>
+              <option value="caregivers-no-complete">To omsorgspersoner: Ferdig vurdert, Nei</option>
+              <option value="night-established">Etablert tilsyn</option>
+              <option value="night-beredskap">Beredskap: ny vurdering</option>
+              <option value="night-nattevak">Nattevåk: ny vurdering</option>
+              <option value="night-admission">Beredskap og nattevåk: hoppet over, innleggelse</option>
+              <option value="night-rejected">Beredskap og nattevåk: hoppet over, avslag</option>
+            </select>
+            <label for="care-layout">Oppsett for Tilsyn og pleie</label>
+            <select id="care-layout">
+              <option value="separate">To bokser (standard)</option>
+              <option value="combined">Samlet i én boks</option>
+              <option value="summary">Sykdom som oppsummering</option>
+            </select>
+            <p>Bytte skisse fyller inn fiktive eksempeldata. Endringer beholdes mens du bytter fane, men nullstilles ved oppdatering.</p>
+            <a class="prototype-start-link" href="start.html">Alle testcaser</a>
+          </details>
+        <section id="decision-page" hidden aria-label="Vedtak">
+          <form id="decision-form" novalidate>
+            <div class="decision-content">
+              <div class="decision-result"><h2>Resultat</h2><p>Pleiepenger er avslått</p></div>
+              <div class="decision-result"><h2>Årsak til avslag</h2><p id="decision-cause">Medisinske vilkår under 18 år: Ikke behov for kontinuerlig pleie</p></div>
+              <section class="decision-description" aria-labelledby="decision-description-heading">
+                <div class="decision-description-heading"><h2 id="decision-description-heading">Fritekstbeskrivelse</h2><span class="decision-language">Bokmål</span></div>
+                <div>
+                  <label class="care-label" for="decision-reason">Fritekstbeskrivelse av behovet for kontinuerlig tilsyn og pleie</label>
+                  <div class="decision-textarea"><textarea id="decision-reason" maxlength="100000" aria-describedby="decision-counter" rows="3"></textarea><img src="assets/care-decision-resize.svg" alt=""></div>
+                  <p class="care-help" id="decision-counter">100000 tegn igjen</p>
+                </div>
+                <label class="decision-checkbox"><input type="checkbox" id="decision-no-reason">Det er ikke relevant med fritekstbeskrivelse i brevet</label>
+              </section>
+              <button type="button" class="text-button decision-preview" id="decision-preview"><img src="assets/care-decision-preview.svg" alt="">Forhåndsvis brev</button>
+              <div class="error" id="decision-error" role="alert" tabindex="-1" hidden></div>
+              <button class="button primary" type="submit">Send til beslutter</button>
+            </div>
+            <fieldset class="decision-letter"><legend class="sr-only">Valg for brev</legend><p class="care-label" aria-hidden="true">Valg for brev</p><label class="decision-checkbox"><input type="checkbox" id="decision-override-letter">Overstyr automatisk brev</label><label class="decision-checkbox"><input type="checkbox" id="decision-suppress-letter">Hindre utsending av brev</label></fieldset>
+          </form>
+        </section>
+      </section>
+    </main>
+    <div class="sidebar-resizer" role="separator" tabindex="0" aria-label="Bredde på høyrepanelet" aria-orientation="vertical" aria-controls="case-sidebar" aria-valuemin="320" aria-valuemax="900" aria-valuenow="320" title="Dra for å endre bredde. Bruk piltastene for finjustering. Dobbeltklikk for å tilbakestille.">
+      <span class="resize-grip" aria-hidden="true"></span>
+    </div>
+    <aside id="case-sidebar" aria-label="Saksinformasjon">
+      <div class="case-heading">
+        <div><h2>Pleiepenger sykt barn</h2><p>10030VG - Under behandling</p></div>
+        <button class="button secondary" data-placeholder="Behandlingsmenyen">Behandlingsmeny<img src="assets/imgChevronDown1.svg" alt=""></button>
+      </div>
+      <section class="treatment">
+        <button class="text-button" data-placeholder="Oversikten over behandlinger"><img src="assets/imgChevronLeft.svg" alt="">Se alle behandlinger</button>
+        <div class="treatment-card">
+          <h2>Førstegangsbehandling</h2>
+          <div class="treatment-grid">
+            <span><img src="assets/imgVariantStroke1.svg" alt="">05.10.2026 - 18.10.2026</span>
+            <span><strong>Opprettet:</strong>01.10.2026</span>
+            <span><img src="assets/imgVariantStroke.svg" alt="">Under behandling</span>
+            <span><strong>Avsluttet:</strong></span>
+          </div>
+        </div>
+      </section>
+      <nav class="side-tabs" aria-label="Sakspaneler">
+        <button aria-label="Historikk" data-placeholder="Historikk"><img src="assets/imgClockDashed.svg" alt=""></button>
+        <button aria-label="Meldinger" data-placeholder="Meldinger"><img src="assets/imgPaperplane.svg" alt=""></button>
+        <button aria-label="Dokumenter" aria-current="page"><img src="assets/imgFolder.svg" alt=""></button>
+        <button aria-label="Notater" data-placeholder="Notater"><img src="assets/imgPencilWriting.svg" alt=""></button>
+      </nav>
+      <section class="side-documents">
+        <h2>Dokumenter</h2>
+        <div class="document-toolbar">
+          <label class="sr-only" for="document-filter">Vis dokumenter</label>
+          <select id="document-filter"><option value="all">Alle dokumenter</option><option value="in">Inngående dokumenter</option><option value="out">Utgående dokumenter</option></select>
+          <button class="text-button" data-placeholder="Modia">Se i Modia<img src="assets/imgExternalLink.svg" alt=""></button>
+        </div>
+        <table class="side-document-table">
+          <thead><tr><th>Inn/ut</th><th>Dokument</th><th>Sendt/mottatt</th></tr></thead>
+          <tbody>
+            <tr data-direction="out"><td><img src="assets/imgChevronLeftCircle.svg" alt="Utgående"></td><td><button class="link document-link">Pleiepenger barn Innvilgelse</button></td><td>02.10.2026 - 10:50</td></tr>
+            <tr data-direction="in"><td><img src="assets/imgChevronRightCircle.svg" alt="Inngående"></td><td><button class="link document-link">Inntektsmelding</button></td><td>02.10.2026 - 07:16</td></tr>
+            <tr data-direction="in"><td><img src="assets/imgChevronRightCircle1.svg" alt="Inngående"></td><td><button class="link document-link">Søknad om pleiepenger for sykt barn</button></td><td>01.10.2026 - 15:26</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </aside>
+  </div>
+  <dialog id="document-dialog" aria-labelledby="dialog-heading">
+    <div class="dialog-heading"><h2 id="dialog-heading">Dokumentvisning</h2><button class="button secondary" id="close-dialog">Lukk</button></div>
+    <p class="prototype-label">Frittstående prototype · Kun fiktive testdata</p>
+    <div id="dialog-content"></div>
+  </dialog>
+  <dialog id="new-care-dialog" aria-labelledby="new-care-heading">
+    <form id="new-care-form" novalidate>
+      <div class="dialog-heading"><h2 id="new-care-heading">Ny vurdering av tilsyn og pleie</h2><button type="button" class="button secondary" id="close-new-care">Avbryt</button></div>
+      <p class="prototype-label">Oppgi perioden som skal vurderes. Kun fiktive testdata.</p>
+      <div class="care-date-row">
+        <label>Fra<span class="care-date-input"><input id="new-care-from" type="text" inputmode="numeric" value="05.10.2026" aria-describedby="new-care-error"><button type="button" class="care-calendar-toggle" data-calendar-for="new-care-from" aria-label="Velg fra-dato for ny vurdering" aria-haspopup="dialog" aria-expanded="false" aria-controls="date-picker"><img src="assets/care-imgIconLeft1.svg" alt=""></button></span></label>
+        <label>Til<span class="care-date-input"><input id="new-care-to" type="text" inputmode="numeric" value="18.10.2026" aria-describedby="new-care-error"><button type="button" class="care-calendar-toggle" data-calendar-for="new-care-to" aria-label="Velg til-dato for ny vurdering" aria-haspopup="dialog" aria-expanded="false" aria-controls="date-picker"><img src="assets/care-imgIconLeft1.svg" alt=""></button></span></label>
+      </div>
+      <p id="new-care-error" class="error" role="alert" hidden></p>
+      <button class="button primary" type="submit">Opprett vurdering</button>
+    </form>
+  </dialog>
+  <div id="notice" role="status" class="notice" hidden></div>
+</body>
+</html>

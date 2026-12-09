@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Navigasjon i sykdomssteget | K9-sak</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { min-width: 0; background: var(--ax-bg-neutral-soft); }
+    .nav-page { max-width: 1280px; margin: 0 auto; padding: 48px 40px 96px; }
+    .nav-page > p { max-width: 760px; margin-top: 16px; font-size: 18px; line-height: 28px; }
+    .nav-page > a { display: inline-block; margin-top: 16px; color: var(--ax-text-accent-subtle); }
+    .example { margin-top: 48px; }
+    .example > h2 { font-size: 24px; line-height: 32px; }
+    .example > p { max-width: 760px; margin-top: 8px; }
+    .pros { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--ax-text-neutral-subtle); }
+    .pros li::before { content: "+ "; font-weight: 600; }
+    .pros li.con::before { content: "– "; }
+    .frame { margin-top: 16px; padding: 24px; border: 1px solid var(--ax-border-neutral-subtle); border-radius: 12px; background: var(--ax-bg-default); }
+    .frame h3 { font-size: 24px; line-height: 32px; margin: 0; }
+    .content { display: flex; flex-direction: column; gap: 8px; min-height: 120px; padding: 20px; border: 1px dashed var(--ax-border-neutral); border-radius: 8px; color: var(--ax-text-neutral-subtle); }
+    .content strong { color: var(--ax-text-neutral); font-size: 20px; line-height: 28px; }
+    .status-icon { width: 24px; height: 24px; flex: none; }
+    .split { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; margin-top: 16px; align-items: start; }
+
+    /* A og B: faner */
+    .tabs { display: flex; margin-top: 16px; border-bottom: 1px solid var(--ax-border-neutral-subtle); overflow-x: auto; }
+    .tabs button { display: inline-flex; align-items: center; gap: 8px; padding: 0 16px 8px; border-bottom: 4px solid transparent; white-space: nowrap; line-height: 20px; }
+    .tabs button[aria-selected="true"] { border-bottom-color: var(--ax-bg-accent-strong-hover); }
+    .tabs small { color: var(--ax-text-neutral-subtle); }
+    .tabs + .content { margin-top: 20px; }
+    .grouped { display: flex; gap: 0; margin-top: 16px; border-bottom: 1px solid var(--ax-border-neutral-subtle); overflow-x: auto; }
+    .grouped > div + div { border-left: 1px solid var(--ax-border-neutral-subtle); }
+    .group-label { display: block; padding: 0 16px 4px; color: var(--ax-text-neutral-subtle); font-size: 14px; line-height: 20px; font-weight: 600; }
+    .grouped .tabs { margin: 0; border: 0; }
+    .grouped + .content { margin-top: 20px; }
+
+    /* C: Stepper */
+    .stepper { position: relative; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+    .stepper li { position: relative; padding-bottom: 20px; }
+    .stepper li:not(:last-child)::after { content: ""; position: absolute; left: 15px; top: 34px; bottom: 2px; width: 2px; background: var(--ax-border-neutral-subtle); }
+    .stepper button { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; line-height: 20px; padding: 0; border-radius: 4px; }
+    .stepper button:hover { background: transparent; }
+    .stepper button:hover .step-label { text-decoration: underline; }
+    .step-dot { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border: 2px solid var(--ax-border-accent); border-radius: 50%; color: var(--ax-text-accent-subtle); font-weight: 600; background: var(--ax-bg-default); }
+    .step-done .step-dot { background: var(--ax-bg-accent-strong); border-color: var(--ax-bg-accent-strong); color: var(--ax-text-neutral-contrast); }
+    .step-skip .step-dot { border-color: var(--ax-border-neutral-subtle); color: var(--ax-text-neutral-subtle); }
+    .stepper [aria-current] .step-dot { background: var(--ax-bg-accent-strong); border-color: var(--ax-bg-accent-strong); color: var(--ax-text-neutral-contrast); box-shadow: 0 0 0 3px var(--ax-bg-accent-moderate); }
+    .stepper [aria-current] .step-label { font-weight: 600; }
+    .step-text { display: flex; flex-direction: column; padding-top: 6px; }
+    .step-text small { color: var(--ax-text-neutral-subtle); font-size: 14px; }
+    .step-actions { display: flex; gap: 16px; margin-top: 16px; }
+
+    /* D: oppgaveliste */
+    .tasklist { margin: 0; padding: 0; list-style: none; border: 1px solid var(--ax-border-neutral-subtle); border-radius: 12px; overflow: hidden; }
+    .tasklist-group { padding: 12px 16px 4px; color: var(--ax-text-neutral-subtle); font-size: 14px; font-weight: 600; background: var(--ax-bg-neutral-soft); border-top: 1px solid var(--ax-border-neutral-subtle); }
+    .tasklist-group:first-child { border-top: 0; }
+    .tasklist button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 12px 16px; border-top: 1px solid var(--ax-border-neutral-subtle); text-align: left; line-height: 20px; }
+    .tasklist button[aria-current] { background: var(--ax-bg-accent-moderate-hover); box-shadow: inset 4px 0 var(--ax-bg-accent-strong); font-weight: 600; }
+    .tag { flex: none; padding: 0 8px; border: 1px solid; border-radius: 4px; font-size: 14px; line-height: 22px; font-weight: 400; }
+    .tag-warning { background: var(--ax-bg-warning-moderate); border-color: var(--ax-border-warning); color: var(--ax-text-warning); }
+    .tag-success { background: #d5f6db; border-color: #00893c; color: #002e00; }
+    .tag-neutral { background: var(--ax-bg-neutral-moderate); border-color: var(--ax-border-neutral); color: var(--ax-text-neutral); }
+    .tag-info { background: var(--ax-bg-accent-moderate); border-color: var(--ax-border-accent); color: var(--ax-text-accent); }
+
+    /* E: oversikt */
+    .overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+    .overview button { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 140px; padding: 16px; border: 1px solid var(--ax-border-neutral-subtle); border-radius: 12px; background: var(--ax-bg-default); text-align: left; line-height: 20px; }
+    .overview button:hover { border-color: var(--ax-border-neutral); background: var(--ax-bg-default); box-shadow: var(--ax-shadow-dialog); }
+    .overview .card-title { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; line-height: 24px; }
+    .overview .card-text { color: var(--ax-text-neutral-subtle); }
+    .overview .card-link { margin-top: auto; color: var(--ax-text-accent-subtle); text-decoration: underline; }
+
+    /* F: neste aksjonspunkt */
+    .nextbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border: 1px solid var(--ax-border-neutral-subtle); border-radius: 12px; background: var(--ax-bg-neutral-soft); }
+    .progress { flex: 1; max-width: 320px; }
+    .progress-track { height: 8px; margin-top: 6px; border-radius: 8px; background: var(--ax-bg-neutral-moderate); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 8px; background: var(--ax-bg-accent-strong); }
+    .nextbar select { padding: 4px 8px; border: 1px solid var(--ax-border-neutral); border-radius: 8px; background: var(--ax-bg-input); }
+    .nextbar-actions { display: flex; align-items: center; gap: 12px; }
+    .nextbar + .content { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <main class="nav-page">
+    <span class="start-tag" style="display:inline-block;padding:2px 12px;border-radius:4px;background:var(--ax-bg-warning-moderate);color:var(--ax-text-warning);font-size:18px;line-height:28px">Skisser</span>
+    <h1 style="margin-top:24px;font-size:40px;line-height:52px">Navigasjon mellom vurderingene i sykdomssteget</h1>
+    <p>Seks forslag til hvordan saksbehandler kan bevege seg mellom vurderingene i sykdomssteget. Alle eksemplene viser samme sak: Dokumentasjon og Tilsyn og pleie er ferdige, To omsorgspersoner er hoppet over fordi bare én har søkt, og Beredskap og Nattevåk må vurderes. Klikk i eksemplene for å se hvordan de oppfører seg.</p>
+    <a href="start.html">Tilbake til alle testcaser</a>
+
+    <section class="example" aria-labelledby="a-heading">
+      <h2 id="a-heading">A: Faner med statusikon (slik det er i dag)</h2>
+      <p>Aksel Tabs. Alle vurderinger ligger på én rad, og ikonet viser status.</p>
+      <ul class="pros"><li>Kjent fra K9 i dag</li><li>Alt er synlig på én rad</li><li class="con">Seks faner blir trangt på mindre skjermer</li><li class="con">Status må tolkes ut fra ikoner</li></ul>
+      <div class="frame" data-example>
+        <h3>Sykdom</h3>
+        <div class="tabs" role="tablist" aria-label="Vurderinger, eksempel A"></div>
+        <div class="content" data-content></div>
+      </div>
+    </section>
+
+    <section class="example" aria-labelledby="b-heading">
+      <h2 id="b-heading">B: Faner gruppert etter paragraf</h2>
+      <p>Samme faner, men gruppert under § 9-16, § 9-10 og § 9-11. Paragrafen står én gang over gruppen i stedet for i hver fane.</p>
+      <ul class="pros"><li>Viser hvilke vurderinger som hører sammen</li><li>Kortere fanenavn</li><li class="con">Tar litt mer plass i høyden</li></ul>
+      <div class="frame" data-example data-grouped>
+        <h3>Sykdom</h3>
+        <div class="grouped"></div>
+        <div class="content" data-content></div>
+      </div>
+    </section>
+
+    <section class="example" aria-labelledby="c-heading">
+      <h2 id="c-heading">C: Stegliste til venstre (Aksel Stepper)</h2>
+      <p>Vurderingene vises som steg i rekkefølge, med knappene Forrige og Neste under innholdet. Aksel anbefaler at Stepper ikke er eneste måte å navigere på.</p>
+      <ul class="pros"><li>Tydelig rekkefølge</li><li>Plass til status under hvert steg</li><li class="con">Tar bredde fra periodelisten og vurderingen</li><li class="con">Kan gi inntrykk av at stegene må tas i rekkefølge</li></ul>
+      <div class="frame" data-example data-stepper>
+        <h3>Sykdom</h3>
+        <div class="split">
+          <ol class="stepper" aria-label="Vurderinger, eksempel C"></ol>
+          <div>
+            <div class="content" data-content></div>
+            <div class="step-actions"><button type="button" class="button secondary" data-move="-1">Forrige</button><button type="button" class="button primary" data-move="1">Neste</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="example" aria-labelledby="d-heading">
+      <h2 id="d-heading">D: Oppgaveliste med statustekst</h2>
+      <p>En liste til venstre der hver vurdering har en tag med status i tekst: Må vurderes, Ferdig, Hoppet over eller Kun visning.</p>
+      <ul class="pros"><li>Status står i tekst, ikke bare som ikon</li><li>Lett å se hva som gjenstår</li><li class="con">Tar bredde fra innholdet</li></ul>
+      <div class="frame" data-example data-tasklist>
+        <h3>Sykdom</h3>
+        <div class="split">
+          <ul class="tasklist" aria-label="Vurderinger, eksempel D"></ul>
+          <div class="content" data-content></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="example" aria-labelledby="e-heading">
+      <h2 id="e-heading">E: Oversikt først</h2>
+      <p>Sykdomssteget åpner med en oversikt over alle vurderingene. Saksbehandler velger hva hun vil jobbe med, og kommer tilbake til oversikten etterpå.</p>
+      <ul class="pros"><li>God oversikt over hele steget</li><li>Plass til en kort oppsummering per vurdering</li><li class="con">Ett ekstra klikk for å komme i gang</li></ul>
+      <div class="frame" data-example data-overview>
+        <h3>Sykdom</h3>
+        <div class="overview"></div>
+        <div class="content" data-content hidden style="margin-top:20px"></div>
+      </div>
+    </section>
+
+    <section class="example" aria-labelledby="f-heading">
+      <h2 id="f-heading">F: Neste aksjonspunkt i fokus</h2>
+      <p>En linje viser hvor mange vurderinger som gjenstår, og en knapp går til neste aksjonspunkt. De andre vurderingene velges i en nedtrekksliste.</p>
+      <ul class="pros"><li>Lite plass</li><li>Leder saksbehandler videre til det som gjenstår</li><li class="con">Mindre synlig hva som er ferdig og hoppet over</li></ul>
+      <div class="frame" data-example data-nextbar>
+        <h3>Sykdom</h3>
+        <div class="nextbar" style="margin-top:16px">
+          <div class="progress"><span data-progress-text></span><div class="progress-track"><div class="progress-fill" data-progress-fill></div></div></div>
+          <div class="nextbar-actions"><label>Vis vurdering <select data-select></select></label><button type="button" class="button primary" data-next>Gå til neste aksjonspunkt</button></div>
+        </div>
+        <div class="content" data-content></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const steps = [
+      { id: "documentation", name: "Dokumentasjon av sykdom", short: "Dokumentasjon", law: "§ 9-16", status: "done", text: "Alle dokumenter er klassifisert." },
+      { id: "care", name: "Tilsyn og pleie", short: "Tilsyn og pleie", law: "§ 9-10", status: "done", text: "Innvilget 05.10.2026 - 18.10.2026." },
+      { id: "caregivers", name: "To omsorgspersoner", short: "To omsorgspersoner", law: "§ 9-10", status: "skipped", text: "Bare én person har søkt." },
+      { id: "established", name: "Etablert tilsyn", short: "Etablert tilsyn", law: "§ 9-11", status: "info", text: "Uke 41 og 42 er rapportert." },
+      { id: "beredskap", name: "Beredskap", short: "Beredskap", law: "§ 9-11", status: "action", text: "05.10.2026 - 18.10.2026 må vurderes." },
+      { id: "nattevak", name: "Nattevåk", short: "Nattevåk", law: "§ 9-11", status: "action", text: "05.10.2026 - 18.10.2026 må vurderes." },
+    ];
+    const icons = { done: ["imgCheckmark", "Ferdig"], action: ["imgExclamationmarkTriangle", "Må vurderes"], skipped: ["care-skip-arc", "Hoppet over"], info: ["", "Kun visning"] };
+    const tags = { done: "tag-success", action: "tag-warning", skipped: "tag-neutral", info: "tag-info" };
+    const icon = step => icons[step.status][0] ? `<img class="status-icon" src="assets/${icons[step.status][0]}.svg" alt="${icons[step.status][1]}">` : "";
+    const firstAction = steps.findIndex(step => step.status === "action");
+
+    function renderContent(example, index) {
+      const step = steps[index];
+      example.querySelector("[data-content]").innerHTML = `<strong>${step.name} <small style="font-weight:400;color:var(--ax-text-neutral-subtle)">${step.law}</small></strong><span>${step.text}</span><span>Her vises periodelisten og vurderingen.</span>`;
+    }
+
+    function tabButtons(list, index, label) {
+      return list.map(i => `<button type="button" role="tab" aria-selected="${i === index}" data-index="${i}">${icon(steps[i])}<span>${label(steps[i])}</span></button>`).join("");
+    }
+
+    function render(example, index) {
+      example.dataset.index = index;
+      if ("grouped" in example.dataset) {
+        const groups = [["§ 9-16", [0]], ["§ 9-10", [1, 2]], ["§ 9-11", [3, 4, 5]]];
+        example.querySelector(".grouped").innerHTML = groups.map(([law, list]) => `<div><span class="group-label">${law}</span><div class="tabs" role="tablist" aria-label="${law}">${tabButtons(list, index, s => s.short)}</div></div>`).join("");
+      } else if ("stepper" in example.dataset) {
+        example.querySelector(".stepper").innerHTML = steps.map((step, i) => `<li class="step-${step.status}"><button type="button" data-index="${i}" ${i === index ? 'aria-current="step"' : ""}><span class="step-dot">${step.status === "done" ? "✓" : i + 1}</span><span class="step-text"><span class="step-label">${step.name}</span><small>${icons[step.status][1]}</small></span></button></li>`).join("");
+        example.querySelector('[data-move="-1"]').disabled = index === 0;
+        example.querySelector('[data-move="1"]').disabled = index === steps.length - 1;
+      } else if ("tasklist" in example.dataset) {
+        let law = "";
+        example.querySelector(".tasklist").innerHTML = steps.map((step, i) => {
+          const head = step.law !== law ? `<li class="tasklist-group">${(law = step.law)}</li>` : "";
+          return `${head}<li><button type="button" data-index="${i}" ${i === index ? 'aria-current="true"' : ""}><span>${step.short}</span><span class="tag ${tags[step.status]}">${icons[step.status][1]}</span></button></li>`;
+        }).join("");
+      } else if ("overview" in example.dataset) {
+        const content = example.querySelector("[data-content]");
+        const overview = example.querySelector(".overview");
+        overview.hidden = index !== -1;
+        content.hidden = index === -1;
+        overview.innerHTML = steps.map((step, i) => `<button type="button" data-index="${i}"><span class="card-title">${icon(step)}${step.name}</span><span class="tag ${tags[step.status]}">${icons[step.status][1]}</span><span class="card-text">${step.text}</span><span class="card-link">${step.status === "action" ? "Vurder" : "Se vurdering"}</span></button>`).join("");
+        if (index === -1) return;
+        renderContent(example, index);
+        content.insertAdjacentHTML("afterbegin", '<button type="button" class="text-button" data-back style="align-self:flex-start;padding:0">← Tilbake til oversikten</button>');
+        return;
+      } else if ("nextbar" in example.dataset) {
+        const remaining = steps.filter(step => step.status === "action").length;
+        const finished = steps.filter(step => step.status === "done" || step.status === "skipped").length;
+        example.querySelector("[data-progress-text]").textContent = `${finished} av ${steps.length - 1} vurderinger ferdige. ${remaining} gjenstår.`;
+        example.querySelector("[data-progress-fill]").style.width = `${finished / (steps.length - 1) * 100}%`;
+        example.querySelector("[data-select]").innerHTML = steps.map((step, i) => `<option value="${i}" ${i === index ? "selected" : ""}>${step.name} (${icons[step.status][1].toLocaleLowerCase("nb-NO")})</option>`).join("");
+      } else {
+        example.querySelector(".tabs").innerHTML = tabButtons(steps.map((_, i) => i), index, s => `${s.name} <small>${s.law}</small>`);
+      }
+      renderContent(example, index);
+    }
+
+    for (const example of document.querySelectorAll("[data-example]")) {
+      render(example, "overview" in example.dataset ? -1 : firstAction);
+      example.addEventListener("click", event => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        const current = Number(example.dataset.index);
+        if (button.dataset.index) render(example, Number(button.dataset.index));
+        else if (button.dataset.move) render(example, current + Number(button.dataset.move));
+        else if ("back" in button.dataset) render(example, -1);
+        else if ("next" in button.dataset) {
+          const next = steps.findIndex((step, i) => i > current && step.status === "action");
+          render(example, next === -1 ? firstAction : next);
+        }
+      });
+      example.querySelector("[data-select]")?.addEventListener("change", event => render(example, Number(event.target.value)));
+    }
+  </script>
+</body>
+</html>

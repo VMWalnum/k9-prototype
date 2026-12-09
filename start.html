@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototyper for sykdom | K9-sak</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { min-width: 0; }
+    .start { max-width: 1480px; margin: 0 auto; padding: 48px clamp(24px, 8vw, 160px) 96px; }
+    .start-tag { display: inline-block; padding: 2px 12px; border-radius: 4px; background: var(--ax-bg-warning-moderate); color: var(--ax-text-warning); font-size: 18px; line-height: 28px; }
+    .start h1 { margin-top: 24px; font-size: 48px; line-height: 60px; }
+    .start-intro { margin-top: 24px; font-size: 20px; line-height: 28px; }
+    .start section { margin-top: 64px; }
+    .start h2 { font-size: 32px; line-height: 40px; }
+    .start section > p { margin-top: 24px; font-size: 20px; line-height: 28px; }
+    .case-list { display: flex; flex-direction: column; gap: 24px; margin: 24px 0 0; padding: 0; list-style: none; }
+    .case-card { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 23px 31px; border: 1px solid var(--border); border-radius: 12px; background: white; cursor: pointer; }
+    .case-card:hover { border-color: var(--ax-border-neutral); box-shadow: var(--ax-shadow-dialog); }
+    .case-card:hover .case-arrow { transform: translateX(4px); }
+    .case-card:has(a:focus-visible) { outline: 3px solid var(--ax-border-focus); outline-offset: 3px; }
+    .case-card a { color: var(--text); font-size: 22px; font-weight: 600; line-height: 28px; text-decoration: underline; }
+    .case-card a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+    .case-card a:focus-visible { outline: none; }
+    .case-card p { margin-top: 12px; font-size: 18px; line-height: 24px; }
+    .case-new { margin-left: 12px; padding: 0 8px; border-radius: 4px; background: var(--ax-bg-accent-moderate); color: var(--ax-text-accent); font-size: 14px; font-weight: 600; line-height: 22px; vertical-align: middle; }
+    .case-arrow { width: 24px; height: 24px; transition: transform .15s; }
+    .review-entry .case-card { border-color: var(--ax-border-accent); background: var(--ax-bg-accent-moderate); }
+    .review-entry .case-card:hover { border-color: var(--ax-border-accent); }
+    @media (max-width: 1000px) { .start h1 { font-size: 36px; line-height: 44px; } }
+  </style>
+</head>
+<body>
+  <main class="start">
+    <span class="start-tag">Fiktive testdata</span>
+    <h1>Prototyper for sykdom i K9-sak</h1>
+    <p class="start-intro">Velg testtilfelle før brukertesten. Last siden på nytt for å nullstille.</p>
+
+    <section aria-labelledby="review-heading" class="review-entry">
+      <h2 id="review-heading">Gjennomgang av endringene</h2>
+      <ul class="case-list">
+        <li class="case-card"><div><a href="gjennomgang.html">Gå gjennom endringene i sykdomssteget</a><p>Steg for steg gjennom prototypen, med forklaring, Jira-punkter og felt for tilbakemeldinger. Avslutter med en oppsummering som kan kopieres og deles.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="documentation-heading">
+      <h2 id="documentation-heading">Dokumentasjon av sykdom</h2>
+      <p>Saksbehandler klassifiserer dokumenter og oppgir hvilken dato de er datert.</p>
+      <ul class="case-list">
+        <li class="case-card"><div><a href="index.html">Dokument til klassifisering</a><p>Ett dokument er ikke klassifisert. Fire dokumenter er ferdig behandlet.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?variant=docbox">Variant: dokumentasjon som boks over fanene</a><p>Klassifiseringen ligger i en egen boks over fanemenyen og lukkes når dokumentet er klassifisert.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?variant=docbox&amp;case=documentation-complete">Variant: dokumentasjon som boks, ferdig klassifisert</a><p>Boksen er lukket og viser at alle dokumenter er klassifisert. Kan åpnes for å se eller endre.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=documentation-complete">Alle dokumenter er klassifisert</a><p>Ingen dokumenter til behandling. Steget er ferdig.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="care-heading">
+      <h2 id="care-heading">Tilsyn og pleie</h2>
+      <p>Saksbehandler vurderer legeerklæring, innleggelse, dokumenter, diagnoser og behov for tilsyn og pleie.</p>
+      <ul class="case-list">
+        <li class="case-card"><div><a href="index.html?case=2.1">Ny vurdering</a><p>Saksbehandler starter med spørsmålet om legeerklæring.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=2.3">Vurdering og perioder</a><p>Legeerklæring finnes, og saksbehandler skal vurdere behovet for tilsyn og pleie.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=2.5">Ferdig vurdert</a><p>Vurderingen er bekreftet og kan redigeres.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=combined">Alternativ: Samlet i én boks</a><p>Sykdom og vurdering av tilsyn og pleie vises i samme boks.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=2.3&amp;layout=combined">Variant: samlet i én boks, under utfylling</a><p>Sykdom og vurdering av tilsyn og pleie i samme boks. Velg oppsett i prototype-panelet for å bytte.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=2.3&amp;layout=summary">Variant: sykdom som oppsummering, under utfylling</a><p>Én boks. Sykdom i perioden kan lukkes til en kort oppsummering.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=2.5&amp;layout=summary">Variant: sykdom som oppsummering, ferdig vurdert</a><p>Sykdom i perioden vises som en lukket oppsummering. Åpne for å se alt eller endre.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="admission-heading">
+      <h2 id="admission-heading">Innleggelse <span class="case-new">Ny</span></h2>
+      <p>Barnet er innlagt i helseinstitusjon. Tilsyn og pleie og to omsorgspersoner innvilges automatisk for innleggelsesperioden.</p>
+      <ul class="case-list">
+        <li class="case-card"><div><a href="index.html?case=admission-full">Innlagt i hele perioden</a><p>Saksbehandler velger «Ja, hele perioden». Hele perioden innvilges automatisk når saksbehandler bekrefter.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=admission-partial">Innlagt i deler av perioden</a><p>Innlagt 05.10.2026 - 11.10.2026. Når saksbehandler bekrefter, deles perioden opp.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=admission-split">Perioden er delt opp</a><p>Innleggelsesperioden er automatisk innvilget. Resten av perioden må vurderes.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=admission-caregivers">To omsorgspersoner ved innleggelse</a><p>Automatisk godkjent for innleggelsesperioden. Resten av perioden må vurderes.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="certificate-heading">
+      <h2 id="certificate-heading">Legeerklæring mangler eller dekker deler av perioden</h2>
+      <p>Perioder uten legeerklæring avslås.</p>
+      <ul class="case-list">
+        <li class="case-card"><div><a href="index.html?case=partial">Legeerklæring dekker deler av perioden</a><p>Saksbehandler oppgir perioden som er dekket. Resten avslås.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=missing">Legeerklæring mangler</a><p>Perioden er avslått. Saksbehandler går videre til vedtak.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=decision">Vedtak ved manglende legeerklæring</a><p>Saksbehandler skriver fritekst til avslagsbrevet.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="no-care-heading">
+      <h2 id="no-care-heading">Ikke behov for tilsyn og pleie</h2>
+      <p>Når behovet avslås, hoppes resten av sykdomsvurderingen over.</p>
+      <ul class="case-list">
+        <li class="case-card"><div><a href="index.html?case=no-care">Ikke behov for tilsyn og pleie</a><p>Saksbehandler svarer «Nei» og bekrefter.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=no-care-decision">Vedtak ved ikke behov for tilsyn og pleie</a><p>Avslaget er bekreftet. Saksbehandler skriver fritekst til avslagsbrevet.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=skipped-caregivers">To omsorgspersoner hoppet over</a><p>Tilsyn og pleie er avslått. To omsorgspersoner vurderes ikke og vises med grå bue.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="caregivers-heading">
+      <h2 id="caregivers-heading">To omsorgspersoner</h2>
+      <p>Saksbehandler vurderer om det er behov for to omsorgspersoner samtidig.</p>
+      <ul class="case-list">
+        <li class="case-card"><div><a href="index.html?case=caregivers-initial">To søkere: må vurderes</a><p>Søker og annen omsorgsperson har søkt. Tilsyn og pleie er innvilget, og to omsorgspersoner må vurderes.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=caregivers-single">Kun én søker: hoppet over</a><p>Bare søker har søkt, så to omsorgspersoner hoppes over. Saksbehandler kan trykke «Aktiver aksjonspunkt» og vurdere likevel.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=caregivers-complete">Ferdig vurdert, Ja</a><p>Behov for to omsorgspersoner i hele perioden.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=caregivers-no-complete">Ferdig vurdert, Nei</a><p>Ikke behov for to omsorgspersoner. Perioden er avslått.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="night-heading">
+      <h2 id="night-heading">Etablert tilsyn, beredskap og nattevåk <span class="case-new">Ny</span></h2>
+      <p>Fanene Etablert tilsyn, Beredskap og Nattevåk, som i K9. Beredskap og nattevåk hoppes over når barnet er innlagt eller pleiepenger ikke er innvilget.</p>
+      <ul class="case-list">
+        <li class="case-card"><div><a href="index.html?case=night-established">Etablert tilsyn</a><p>Innrapportert tilsyn per uke. Åpne en uke for å se timer per dag.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=night-beredskap">Beredskap</a><p>Perioden må vurderes. Viser også tidligere perioder som er oppfylt og ikke oppfylt.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=night-nattevak">Nattevåk</a><p>Beskrivelser fra søker og annen part, og tidligere beskrivelser.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=night-admission">Hoppet over ved innleggelse</a><p>Barnet er innlagt i hele perioden. Beredskap og nattevåk vurderes ikke.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?case=night-rejected">Hoppet over ved avslag</a><p>Tilsyn og pleie er avslått. Beredskap og nattevåk vurderes ikke.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+      </ul>
+    </section>
+    <section aria-labelledby="new-documents-heading">
+      <h2 id="new-documents-heading">Nytt dokument etter vurdering <span class="case-new">Ny</span></h2>
+      <p>Det har kommet en ny legeerklæring etter at sykdom er vurdert. Saksbehandler må vurdere om den fører til endringer.</p>
+      <ul class="case-list">
+        <li class="case-card"><div><a href="index.html?newdocs=k9">Som i K9 i dag</a><p>Melding over fanene med lenke til dokumentet og knappen «Eventuelle endringer er registrert».</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="digital-heading" class="future-section">
+      <h2 id="digital-heading">Fremtidig mulighet: digital legeerklæring <span class="case-new">Finnes ikke i dag</span></h2>
+      <p>Disse casene viser hvordan sykdomssteget kan se ut hvis legeerklæringen kommer inn som strukturerte data. Det har vi ikke i dag, så casene er holdt adskilt fra de andre.</p>
+      <ul class="case-list">
+        <li class="case-card"><div><a href="index.html?variant=docbox&amp;digital=only">Kun digitale legeerklæringer</a><p>Legeerklæringen kommer som strukturerte data og vises i boksen. Svarene i Sykdom i perioden er fylt ut som forslag.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?variant=docbox&amp;digital=mixed">Digitale legeerklæringer og et dokument som må klassifiseres</a><p>Boksen viser legeerklæringen og dokumentet som må klassifiseres. Boksen lukkes når dokumentet er klassifisert.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+        <li class="case-card"><div><a href="index.html?variant=docbox&amp;digital=only&amp;newdocs=box">Ny legeerklæring etter vurdering</a><p>Den nye legeerklæringen ligger øverst i boksen og viser hva som er endret fra forrige.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="navigation-heading">
+      <h2 id="navigation-heading">Navigasjon <span class="case-new">Skisser</span></h2>
+      <p>Forslag til hvordan saksbehandler kan bevege seg mellom vurderingene i sykdomssteget.</p>
+      <ul class="case-list">
+        <li class="case-card"><div><a href="navigasjon.html">Alternativer for fanestegene</a><p>Seks eksempler: faner, grupperte faner, stegliste, oppgaveliste, oversikt først og neste aksjonspunkt.</p></div><img class="case-arrow" src="assets/arrow-right.svg" alt=""></li>
+      </ul>
+    </section>
+
+  </main>
+</body>
+</html>

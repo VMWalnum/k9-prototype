@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Radio">
+<path d="M0 10C0 4.47715 4.47715 0 10 0V0C15.5228 0 20 4.47715 20 10V10C20 15.5228 15.5228 20 10 20V20C4.47715 20 0 15.5228 0 10V10Z" fill="#005BB6"/>
+<path id="Dot" d="M13 10C13 11.6567 11.6567 13 10 13C8.34333 13 7 11.6567 7 10C7 8.34333 8.34333 7 10 7C11.6567 7 13 8.34333 13 10" fill="white"/>
+</g>
+</svg>
