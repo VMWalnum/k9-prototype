@@ -1,5 +1,6 @@
 const form = document.querySelector("#classification");
 const dated = document.querySelector("#dated");
+const defaultDocumentDate = document.querySelector("#document-date").textContent.replace("*", "").trim();
 const error = document.querySelector("#date-error");
 const medicalError = document.querySelector("#medical-error");
 const medicalGroup = document.querySelector("#medical-group");
@@ -209,7 +210,8 @@ form.addEventListener("submit", (event) => {
 
 document.querySelector("#open-document").addEventListener("click", () => showDocument());
 document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
-let pendingDraft = { medical: "", date: "" };
+let pendingDraft = { medical: "", date: defaultDocumentDate };
+dated.value = defaultDocumentDate;
 
 function setClassificationValues(medical, date) {
   for (const input of form.querySelectorAll('input[name="medical"]')) input.checked = input.value === medical;
